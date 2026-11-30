@@ -1,28 +1,37 @@
 /**
- * Geometry of a blade "page": a tall sheet whose left edge bows like a drum and carries a tab
- * that sticks out, with a short rounded step at the top and a long S-curve at the bottom.
+ * Geometry of a blade "page", matched to the original dashboard: every page edge is a large arc
+ * over the full screen height — pages on the left bulge right ")", pages on the right bulge
+ * left "(" as if wrapped round the inside of a drum. Each page has a tab sticking out of that
+ * edge with a small rounded step at the top and a long S-curve at the bottom.
  * Paths always have the same number of points so CSS can animate between shapes (`d` transition).
  */
 export const H = 1080;
-const STEP = 12;                 // sampling step in px (91 points per edge)
+const STEP = 10;                 // sampling step in px
 export const TAB_DEPTH = 30;     // how far the tab sticks out past the page edge
-export const BOW = 16;           // drum curvature of the page edge
-export const EDGE_X = TAB_DEPTH + BOW + 6; // page edge x (top/bottom), in the page's own coordinates
+export const BOW = 42;           // how far the page edge bulges at mid-height
+/** x of the page edge at the very top/bottom, in the page's own coordinates. */
+export const EDGE_X = BOW + TAB_DEPTH + 8;
 
 export interface PageShape {
-  side: 'left' | 'right'; // left stack (incl. the open blade) bows ")", right stack bows "("
+  side: 'left' | 'right'; // left stack (incl. the open blade) bulges ")", right stack "("
   tabTop: number;         // y where the tab begins
   tabBottom: number;      // y where the tab's bottom S-curve begins
 }
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
-export function edgeX(y: number, s: PageShape) {
+/** Edge bulge at height y (0 at top/bottom, BOW at the middle) — a circular-ish arc. */
+export function bulge(y: number) {
   const u = (2 * y) / H - 1; // -1 .. 1
-  const bow = s.side === 'left' ? -BOW * (1 - u * u) : -BOW * (1 - u * u) * 0.35 + BOW * 0.15 * u * u;
-  const tabIn = smooth((y - (s.tabTop - 26)) / 26);   // short rounded step at the top
-  const tabOut = 1 - smooth((y - s.tabBottom) / 110); // long S-curve at the bottom
-  return EDGE_X + bow - TAB_DEPTH * Math.min(tabIn, tabOut);
+  return BOW * Math.sqrt(Math.max(0, 1 - u * u * 0.92)) - BOW * Math.sqrt(0.08);
+}
+
+export function edgeX(y: number, s: PageShape) {
+  const b = bulge(y) * (BOW / (BOW - BOW * Math.sqrt(0.08)));
+  const tabIn = smooth((y - (s.tabTop - 18)) / 18);    // short rounded step at the top
+  const tabOut = 1 - smooth((y - s.tabBottom) / 120);  // long S-curve at the bottom
+  const tab = TAB_DEPTH * Math.min(tabIn, tabOut);
+  return s.side === 'left' ? EDGE_X + b - tab : EDGE_X - b - tab;
 }
 
 function points(s: PageShape) {
@@ -36,28 +45,28 @@ const fmt = (n: number) => n.toFixed(1);
 /** Closed outline of the whole page (edge on the left, extends `width` to the right). */
 export function pagePath(s: PageShape, width: number) {
   const pts = points(s);
-  return `M ${fmt(width)} 0 L ${pts.map(([x, y]) => `${fmt(x)} ${y}`).join(' L ')} L ${fmt(width)} ${H} Z`;
+  return `M ${fmt(width)} -40 L ${fmt(pts[0][0])} -40 L ${pts.map(([x, y]) => `${fmt(x)} ${y}`).join(' L ')} L ${fmt(pts[pts.length - 1][0])} ${H + 40} L ${fmt(width)} ${H + 40} Z`;
 }
 
 /** Just the edge line, for the highlight/shadow strokes. */
 export function edgePath(s: PageShape) {
   const pts = points(s);
-  return `M ${pts.map(([x, y]) => `${fmt(x)} ${y}`).join(' L ')}`;
+  return `M ${fmt(pts[0][0])} -40 L ${pts.map(([x, y]) => `${fmt(x)} ${y}`).join(' L ')} L ${fmt(pts[pts.length - 1][0])} ${H + 40}`;
 }
 
 /**
- * Shading band over the tab zone (strip between this page's edge and the next page).
- * Sampled with a fixed point count over the tab's own height so it can animate too.
+ * The tab's own surface: between the tab edge and where the page edge would be without it.
+ * Sampled with a fixed point count over the tab's height so it can animate too.
  */
-export function tabBandPath(s: PageShape, strip: number) {
-  const N = 48;
-  const y0 = s.tabTop - 26;
-  const y1 = s.tabBottom + 110;
+export function tabPath(s: PageShape, width: number) {
+  const N = 60;
+  const y0 = s.tabTop - 18;
+  const y1 = s.tabBottom + 120;
   const pts: [number, number][] = [];
   for (let k = 0; k <= N; k++) {
     const y = y0 + ((y1 - y0) * k) / N;
     pts.push([edgeX(y, s), y]);
   }
-  const right = pts.map(([, y]) => [EDGE_X + strip, y] as [number, number]).reverse();
+  const right = pts.map(([x, y]) => [x + width, y] as [number, number]).reverse();
   return `M ${[...pts, ...right].map(([x, y]) => `${fmt(x)} ${fmt(y)}`).join(' L ')} Z`;
 }

@@ -16,7 +16,7 @@ import { applyLightbar, resetLightbarCache } from '../input/haptics';
 import { useSettings } from '../settings';
 import { Battery } from '../ui/Battery';
 import { BladePage, PageDefs, PAGE_W } from '../blades/BladePage';
-import { EDGE_X, TAB_DEPTH, type PageShape } from '../blades/pageShape';
+import { BOW, EDGE_X, TAB_DEPTH, type PageShape } from '../blades/pageShape';
 import { ThemePicker } from './ThemePicker';
 import { useProfile } from '../profile';
 import { Avatar } from '../ui/Avatar';
@@ -26,27 +26,29 @@ import { BLADE_WALLPAPER } from '../../shared/themes';
 // Blade stack geometry (stage is 1920×1080). Closed blades before the open one stack on the
 // left, the rest stack on the right; the last page's silver body fills the right edge.
 const N = BLADES.length;
-const LEFT0 = 40;        // silver bezel on the far left
-const SPINE = 70;        // visible strip of each stacked page
+const LEFT0 = 60;        // silver drum visible on the far left (at the top/bottom of the screen)
+const SPINE = 72;        // spacing between stacked page edges
 const RIGHT_BODY = 150;  // silver body of the last page on the far right
-// The open blade's content starts just past its tab and ends just before the next page's tab.
-const CONTENT_LEFT = EDGE_X + 40;
-const CONTENT_W = 1920 - RIGHT_BODY - (N - 2) * SPINE - TAB_DEPTH - 10 - (LEFT0 + TAB_DEPTH + 40);
+// The open blade's content sits inside the curve of its own edge and the next page's edge.
+const CONTENT_LEFT = EDGE_X + BOW + 46;
+const CONTENT_W = 1920 - RIGHT_BODY - (N - 2) * SPINE - 2 * BOW - TAB_DEPTH - 60 - LEFT0;
 
+/** x (stage) of a page's edge at the top of the screen. */
+function edgeTop(i: number, active: number) {
+  return i <= active ? LEFT0 + i * SPINE : 1920 - RIGHT_BODY - (N - 1 - i) * SPINE;
+}
 export function bladeX(i: number, active: number) {
-  return i <= active
-    ? LEFT0 + i * SPINE - (EDGE_X - TAB_DEPTH)
-    : 1920 - RIGHT_BODY - (N - 1 - i) * SPINE - EDGE_X;
+  return edgeTop(i, active) - EDGE_X;
 }
 
 /** Tab positions, staggered page by page as in the original dashboard. */
 export function bladeShape(i: number, active: number): PageShape {
   if (i <= active) {
     const k = active - i; // 0 for the open blade
-    return { side: 'left', tabTop: 184 + Math.min(k, 1) * 30 + Math.max(k - 1, 0) * 12, tabBottom: 690 + k * 30 };
+    return { side: 'left', tabTop: 184 + Math.min(k, 1) * 32 + Math.max(k - 1, 0) * 10, tabBottom: 690 + k * 28 };
   }
   const k = i - active - 1;
-  return { side: 'right', tabTop: 222 + k * 12, tabBottom: 700 + k * 40 };
+  return { side: 'right', tabTop: 238 + k * 12, tabBottom: 716 + k * 40 };
 }
 
 export function Dashboard() {
@@ -181,13 +183,15 @@ export function Dashboard() {
               }}
               onClick={() => !isActive && setActive(i)}
             >
-              <BladePage id={b.id} label={b.title} shape={bladeShape(i, active)} active={isActive} strip={isActive ? 40 : SPINE} />
+              <BladePage id={b.id} label={b.title} shape={bladeShape(i, active)} active={isActive} strip={SPINE} />
               <div className="blade-face" style={{ left: CONTENT_LEFT, width: CONTENT_W }}>
                 {wallpaper ? (
                   <div className="face-wallpaper" style={{ backgroundImage: isActive ? `url("${wallpaper}")` : undefined }} />
                 ) : (
                   <div className="blade-rings" />
                 )}
+                {isActive && !wallpaper && <div className="face-glow" />}
+                {isActive && <div className="face-sweep" />}
                 <div className="face-top" />
                 <div className="face-foot" />
                 <div
@@ -220,8 +224,10 @@ export function Dashboard() {
                 </div>
                 {isActive && !page && (
                   <footer className="blade-hints">
-                    <div className="hints-left">
-                      <Hint action="guide" label="Guide" />
+                    <div className="hints-left hint-col">
+                      {(b.hints ?? [{ action: 'guide' as const, label: 'Guide' }]).map((h) => (
+                        <Hint key={h.action} action={h.action} label={h.label} />
+                      ))}
                     </div>
                     <div className="hints-right">
                       <span className="hint-stack">

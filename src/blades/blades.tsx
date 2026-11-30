@@ -3,7 +3,7 @@ import { Icon, type IconName } from '../ui/Icon';
 import { MOCK_APPS, MOCK_DEALS, MOCK_GAMES } from '../mock/data';
 import type { BladeContext, BladeDef } from './types';
 import { batteryLabel, useControllers } from '../input/controllers';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { signOut, useProfile } from '../profile';
 import { Avatar } from '../ui/Avatar';
 import { sounds } from '../audio/sounds';
@@ -47,32 +47,49 @@ function Tile({ id, title, caption, wide, onClick, children }: { id: string; tit
   );
 }
 
+/**
+ * "Select a Game": a game list with thumbnails on the left, the highlighted game's picture and
+ * description on the right — laid out like the original Games blade.
+ */
 function GamesBlade({ comingSoon }: BladeContext) {
-  const [last, ...recent] = MOCK_GAMES;
+  const [focused, setFocused] = useState(MOCK_GAMES[0].id);
+  const game = MOCK_GAMES.find((g) => g.id === focused) ?? MOCK_GAMES[0];
   return (
-    <div className="blade-body">
-      <div className="list">
-        <Row id="mygames" icon="grid" label="My Games" sub={`${MOCK_GAMES.length} games installed`} isDefault onClick={() => comingSoon('Game library', 4)} />
-        <Row id="recent" icon="clock" label="Recently Played" sub={`${last.title} · ${last.lastPlayed.toLowerCase()}`} onClick={() => comingSoon('Recently played', 4)} />
-        <Row id="favorites" icon="star" label="Favorites" sub="Games you've starred" onClick={() => comingSoon('Favorites', 4)} />
-        <Row id="add" icon="plus" label="Add Game" sub="EXE, AppImage or script" onClick={() => comingSoon('Add Game', 6)} />
-        <Row id="rescan" icon="refresh" label="Scan Steam Library" sub="Find newly installed games" onClick={() => comingSoon('Steam library scan', 4)} />
+    <div className="blade-body games-body">
+      <div className="game-list" data-scroll>
+        {MOCK_GAMES.map((g, i) => (
+          <button
+            key={g.id}
+            className="game-row"
+            data-nav
+            data-nav-id={`game-${g.id}`}
+            data-nav-default={i === 0 || undefined}
+            onFocus={() => setFocused(g.id)}
+            onClick={() => comingSoon('Launching games', 4)}
+          >
+            <span className="game-thumb"><Cover title={g.title} wide /></span>
+            <span className="row-text">
+              <span className="row-label">{g.title}</span>
+              <span className="row-sub">{g.developer}</span>
+            </span>
+            <span className="game-badge">{g.source === 'steam' ? 'STEAM' : 'PC'}</span>
+          </button>
+        ))}
+        <div className="game-list-more">▾</div>
       </div>
-      <div className="side">
-        <Tile id="hero" title={last.title} wide onClick={() => comingSoon('Launching games', 4)}>
-          <div className="tile-hero-info">
-            <span className="tag">Continue playing</span>
-            <span className="hero-title">{last.title}</span>
+      <div className="side game-side">
+        <div className="game-preview"><Cover title={game.title} wide /></div>
+        <p className="game-desc">{game.description}</p>
+        <div className="game-meta">
+          <div className="game-stat">
+            <span>{game.hours} hours played</span>
+            <span>Last played {game.lastPlayed.toLowerCase()}</span>
           </div>
-        </Tile>
-        <p className="side-text">{last.hours} hours played · last played {last.lastPlayed.toLowerCase()}. Press ✕ to jump straight back in.</p>
-        <Box title="Recently Played">
-          <div className="tile-row">
-            {recent.slice(0, 4).map((g) => (
-              <Tile key={g.id} id={`g${g.id}`} title={g.title} onClick={() => comingSoon('Game details', 4)} />
-            ))}
+          <div className="box game-extra">
+            <div className="box-title">Options</div>
+            <div className="box-body game-extra-icons"><Icon name="star" size={30} /><Icon name="info" size={30} /></div>
           </div>
-        </Box>
+        </div>
       </div>
     </div>
   );
@@ -203,7 +220,7 @@ function SystemBlade({ openPage, comingSoon }: BladeContext) {
 export const BLADES: BladeDef[] = [
   { id: 'store', title: 'store', heading: 'Steam Store', color: '#1aa3c4', colorDark: '#075468', render: (c) => <StoreBlade {...c} /> },
   { id: 'steam', title: 'steam', heading: 'Steam', color: '#f39a1c', colorDark: '#8a4a04', render: (c) => <SteamBlade {...c} /> },
-  { id: 'games', title: 'games', heading: 'Select a Game', color: '#5cbf1c', colorDark: '#1f5c05', render: (c) => <GamesBlade {...c} /> },
+  { id: 'games', title: 'games', heading: 'Select a Game', color: '#5cbf1c', colorDark: '#1f5c05', render: (c) => <GamesBlade {...c} />, hints: [{ action: 'details', label: 'Search' }, { action: 'option', label: 'Add Game' }] },
   { id: 'media', title: 'media', heading: 'Media', color: '#d8384a', colorDark: '#6a0d1a', render: (c) => <MediaBlade {...c} /> },
   { id: 'system', title: 'system', heading: 'System', color: '#3f8ae0', colorDark: '#0e3a75', render: (c) => <SystemBlade {...c} /> },
 ];
