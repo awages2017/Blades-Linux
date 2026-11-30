@@ -177,8 +177,50 @@ button:focus { outline: none; }
   width: 54px; height: 54px; border-radius: 6px; display: grid; place-items: center; font-weight: 800; font-size: 22px; text-shadow: none;
   background: linear-gradient(145deg, #9be15d, #1f8a3a); box-shadow: 0 0 0 2px #fff, 0 3px 10px rgba(0,0,0,.35);
 }
-.avatar.small { width: 36px; height: 36px; font-size: 15px; border-radius: 5px; }
-.avatar.big { width: 128px; height: 128px; font-size: 44px; border-radius: 8px; }
+.avatar.small { width: 36px; height: 36px; font-size: 18px; border-radius: 5px; }
+.avatar.medium { width: 64px; height: 64px; font-size: 28px; border-radius: 6px; }
+.avatar.big { width: 96px; height: 96px; font-size: 40px; border-radius: 8px; }
+.avatar.huge { width: 140px; height: 140px; font-size: 56px; border-radius: 8px; }
+img.avatar { object-fit: cover; background: #222; }
+
+/* ---------- Sign in ---------- */
+.signin { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(0,0,0,.05), rgba(0,0,0,.35)); animation: fade 300ms; }
+.signin-panel {
+  position: relative; width: 980px; max-height: 860px; padding: 40px 50px 34px 120px; border-radius: 26px 34px 34px 26px;
+  display: flex; flex-direction: column; gap: 12px; text-shadow: 0 1px 2px rgba(0,0,0,.45);
+  background:
+    linear-gradient(90deg, #7b8187 0, #e9ebed 26px, #ffffff 36px, #c9ccd0 62px, #8a8f94 70px, transparent 70px),
+    radial-gradient(ellipse 70% 40% at 40% 20%, #8fe05a, transparent 70%),
+    linear-gradient(180deg, #2d6e0a 0%, #5cbf1c 14%, #7ad53a 45%, #4fae16 85%, #275f08 100%);
+  box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.3);
+  animation: guideIn 360ms var(--ease);
+}
+.signin-title { font-size: 50px; font-weight: 400; }
+.signin-sub { font-size: 24px; opacity: .9; margin-bottom: 10px; }
+.signin-list { display: flex; flex-direction: column; gap: 12px; overflow: hidden; padding: 6px; margin: -6px; min-height: 0; }
+.signin-row {
+  flex: none; display: flex; align-items: center; gap: 24px; padding: 12px 22px 12px 12px; border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.06) 50%, rgba(0,0,0,.08));
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5), 0 2px 6px rgba(0,0,0,.18);
+  transition: background 120ms, transform 120ms, box-shadow 120ms;
+}
+.signin-row:focus {
+  color: #2b2f33; text-shadow: none; transform: scale(1.015);
+  background: linear-gradient(180deg, #fff 0%, #f6f7f8 48%, #e2e5e8 52%, #f4f5f6 100%);
+  box-shadow: 0 0 0 2px #fff, 0 0 26px rgba(255,255,255,.75), 0 6px 18px rgba(0,0,0,.3);
+}
+.signin-text { display: flex; flex-direction: column; }
+.signin-name { font-size: 36px; font-weight: 600; }
+.signin-opt { font-size: 26px; font-weight: 600; }
+.signin-account { font-size: 20px; opacity: .85; }
+.signin-row.option { margin-top: 8px; padding: 10px 22px; }
+.signin-check {
+  width: 40px; height: 40px; border-radius: 6px; display: grid; place-items: center; font-size: 26px; font-weight: 800;
+  background: rgba(0,0,0,.2); box-shadow: inset 0 0 0 2px rgba(255,255,255,.6);
+}
+.signin-row:focus .signin-check { background: #5cbf1c; color: #fff; }
+.signin-hints { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-top: 10px; }
+.signin-hints .hint { flex-direction: row-reverse; }
 .gc-name { font-size: 38px; font-weight: 600; margin-bottom: 6px; }
 .gc-line { display: flex; align-items: center; gap: 8px; font-size: 21px; opacity: .95; }
 

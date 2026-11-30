@@ -4,9 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { loadSoundPack } from './soundPack';
 import { startControllers, type ControllerHost } from './controllers';
 import type { ServiceCommand } from '../shared/controller';
-import { handleThemeScheme, listThemes, registerThemeScheme } from './themes';
+import { listThemes } from './themes';
+import { handleFileScheme, registerFileScheme } from './files';
+import { readSteamUsers } from './steam';
 
-registerThemeScheme(); // must happen before the app is ready
+registerFileScheme(); // must happen before the app is ready
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const devUrl = process.env.VITE_DEV_SERVER_URL;
@@ -50,6 +52,7 @@ ipcMain.handle('app:quit', () => app.quit());
 ipcMain.handle('app:toggleFullscreen', () => win?.setFullScreen(!win.isFullScreen()));
 ipcMain.handle('sounds:loadPack', () => loadSoundPack());
 ipcMain.handle('themes:list', () => listThemes());
+ipcMain.handle('steam:users', () => readSteamUsers());
 ipcMain.handle('app:info', () => ({
   version: app.getVersion(),
   platform: process.platform,
@@ -64,7 +67,7 @@ ipcMain.on('settings:sync', (_e, s: Partial<typeof uiSettings>) => Object.assign
 ipcMain.handle('app:returnToGame', () => win?.minimize());
 
 app.whenReady().then(() => {
-  handleThemeScheme();
+  handleFileScheme();
   createWindow();
   controllers = startControllers(__dirname, {
     window: () => win,

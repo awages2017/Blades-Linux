@@ -18,6 +18,8 @@ import { Battery } from '../ui/Battery';
 import { BladePage, PageDefs, PAGE_W } from '../blades/BladePage';
 import { EDGE_X, TAB_DEPTH, type PageShape } from '../blades/pageShape';
 import { ThemePicker } from './ThemePicker';
+import { useProfile } from '../profile';
+import { Avatar } from '../ui/Avatar';
 import { useAccent, useCurrentTheme } from '../themes';
 import { BLADE_WALLPAPER } from '../../shared/themes';
 
@@ -59,6 +61,7 @@ export function Dashboard() {
   const pads = useControllers();
   const settings = useSettings();
   const theme = useCurrentTheme();
+  const profile = useProfile();
   // Accent colour of each wallpaper (main, games, media, system), used for that blade's colour.
   const accents = [
     useAccent(theme?.wallpapers[0] ?? null),
@@ -209,7 +212,7 @@ export function Dashboard() {
                       ) : (
                         <span className={`status-pad ${browserPad ? '' : 'off'}`}><Icon name="pad" size={26} /></span>
                       )}
-                      <span className="status-user"><span className="avatar small">P1</span>Player 1</span>
+                      <span className="status-user"><Avatar profile={profile} />{profile.name}</span>
                       <span>{clock}</span>
                     </div>
                   </header>

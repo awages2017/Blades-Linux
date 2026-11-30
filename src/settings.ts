@@ -21,6 +21,9 @@ export interface Settings {
   useSoundPack: boolean;
   /** Folder path of the chosen dashboard theme, or null for the plain blades. */
   theme: string | null;
+  /** Last signed-in profile (Steam ID) and whether to sign it in automatically at start. */
+  lastProfile: string | null;
+  autoSignIn: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -35,6 +38,8 @@ const DEFAULTS: Settings = {
   showBoot: true,
   useSoundPack: true,
   theme: null,
+  lastProfile: null,
+  autoSignIn: false,
 };
 
 const KEY = 'blades.settings';

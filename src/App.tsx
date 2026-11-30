@@ -7,6 +7,8 @@ import { Boot } from './screens/Boot';
 import { Dashboard } from './screens/Dashboard';
 import { getSettings } from './settings';
 import { loadThemes } from './themes';
+import { autoSignInProfile, loadProfiles, signIn, useProfiles } from './profile';
+import { SignIn } from './screens/SignIn';
 import { ToastHost } from './ui/toast';
 
 /** Scales the fixed 1920×1080 stage to fit any window, letterboxing as needed. */
@@ -25,11 +27,23 @@ export function App() {
   const scale = useStageScale();
   const [booting, setBooting] = useState(() => getSettings().showBoot && !location.hash.includes('noboot'));
   const endBoot = useCallback(() => setBooting(false), []);
+  const { loaded, current } = useProfiles();
+
+  // Automatic sign-in once the boot animation is done and profiles are known.
+  useEffect(() => {
+    if (booting || !loaded || current) return;
+    const auto = autoSignInProfile();
+    if (auto) {
+      sounds.play('signIn');
+      signIn(auto);
+    }
+  }, [booting, loaded, current]);
 
   useEffect(() => {
     input.start();
     void sounds.loadPack();
     void loadThemes();
+    void loadProfiles();
     sounds.onPlay = hapticFor;
     const stopBridge = startControllerBridge();
     return () => {
@@ -46,7 +60,7 @@ export function App() {
           <div className="orb o2" />
           <div className="bg-lines" />
         </div>
-        {booting ? <Boot onDone={endBoot} /> : <Dashboard />}
+        {booting ? <Boot onDone={endBoot} /> : current ? <Dashboard /> : loaded && !autoSignInProfile() ? <SignIn onDone={() => undefined} /> : null}
         <ToastHost />
       </div>
     </div>

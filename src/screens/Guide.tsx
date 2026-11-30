@@ -8,6 +8,8 @@ import { Hint } from '../ui/Glyph';
 import { useClock, usePadConnected } from '../ui/useClock';
 import { notify } from '../ui/toast';
 import { batteryLabel, useControllers } from '../input/controllers';
+import { useProfile } from '../profile';
+import { Avatar } from '../ui/Avatar';
 
 /** Compact overlay opened with the PS button from anywhere. */
 export function Guide(props: { onClose: () => void; goBlade: (id: string) => void; openSettings: () => void; openControllers: () => void }) {
@@ -15,6 +17,7 @@ export function Guide(props: { onClose: () => void; goBlade: (id: string) => voi
   const clock = useClock();
   const browserPad = usePadConnected();
   const pads = useControllers();
+  const profile = useProfile();
   const padText = pads.length
     ? pads.map((p) => `${p.model} · ${batteryLabel(p.power).toLowerCase()}`).join(', ')
     : browserPad ? 'Controller connected' : 'No controller';
@@ -48,9 +51,9 @@ export function Guide(props: { onClose: () => void; goBlade: (id: string) => voi
     <div className="guide-backdrop">
       <div className="guide" ref={scope}>
         <div className="guide-head">
-          <div className="avatar">P1</div>
+          <Avatar profile={profile} size="medium" />
           <div>
-            <div className="guide-name">Player 1</div>
+            <div className="guide-name">{profile.name}</div>
             <div className="guide-sub">{clock} · {padText}</div>
           </div>
         </div>

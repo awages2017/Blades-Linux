@@ -4,6 +4,9 @@ import { MOCK_APPS, MOCK_DEALS, MOCK_GAMES } from '../mock/data';
 import type { BladeContext, BladeDef } from './types';
 import { batteryLabel, useControllers } from '../input/controllers';
 import type { ReactNode } from 'react';
+import { signOut, useProfile } from '../profile';
+import { Avatar } from '../ui/Avatar';
+import { sounds } from '../audio/sounds';
 
 function ControllerSummary() {
   const pads = useControllers();
@@ -112,23 +115,23 @@ function StoreBlade({ comingSoon }: BladeContext) {
 
 /** The Steam blade: your profile, Steam community and account (the old "online service" blade). */
 function SteamBlade({ comingSoon }: BladeContext) {
+  const profile = useProfile();
   return (
     <div className="blade-body">
       <div className="list">
         <Box title="Signed In" className="card-box">
           <div className="gamer-card">
-            <div className="avatar big">P1</div>
+            <Avatar profile={profile} size="huge" />
             <div>
-              <div className="gc-name">Player 1</div>
+              <div className="gc-name">{profile.name}</div>
+              {profile.steam && <div className="gc-line"><Icon name="steam" size={22} /> {profile.steam.accountName}</div>}
               <div className="gc-line"><Icon name="clock" size={22} /> {MOCK_GAMES.reduce((n, g) => n + g.hours, 0)} hours played</div>
               <div className="gc-line"><Icon name="grid" size={22} /> {MOCK_GAMES.length} games</div>
             </div>
           </div>
         </Box>
         <Row id="friends" icon="user" label="Friends" sub="Who's online on Steam" isDefault onClick={() => comingSoon('Steam friends', 5)} />
-        <Row id="link" icon="steam" label="Steam Account" sub="Use your Steam name and picture" onClick={() => comingSoon('Steam account link', 3)} />
-        <Row id="switch" icon="swap" label="Switch Profile" sub="Sign in as someone else" onClick={() => comingSoon('Profiles', 3)} />
-        <Row id="signout" icon="logout" label="Sign Out" onClick={() => comingSoon('Sign out', 3)} />
+        <Row id="signout" icon="swap" label="Sign Out" sub="Switch to another Steam account" onClick={() => { sounds.play('back'); signOut(); }} />
       </div>
       <div className="side">
         <Box title="Recently Played">
