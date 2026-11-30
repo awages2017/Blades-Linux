@@ -18,6 +18,7 @@ import { Battery } from '../ui/Battery';
 import { BladePage, PageDefs, PAGE_W } from '../blades/BladePage';
 import { BOW, EDGE_X, TAB_DEPTH, type PageShape } from '../blades/pageShape';
 import { ThemePicker } from './ThemePicker';
+import { GamesLibrary } from './GamesLibrary';
 import { useProfile } from '../profile';
 import { Avatar } from '../ui/Avatar';
 import { useAccent, useCurrentTheme } from '../themes';
@@ -237,14 +238,28 @@ export function Dashboard() {
                     </div>
                   </footer>
                 )}
-                {isActive && page === 'launcherSettings' && <LauncherSettings onClose={() => setPage(null)} />}
-                {isActive && page === 'controllers' && <ControllerSettings onClose={() => setPage(null)} />}
-                {isActive && page === 'themes' && <ThemePicker onClose={() => setPage(null)} />}
               </div>
             </section>
           );
         })}
       </div>
+
+      {/* Sub-pages open full screen in the blade's colour, as on the original. */}
+      {page && (
+        <div className="fullpage" style={{ ['--c' as string]: activeLook.color, ['--cd' as string]: activeLook.colorDark }}>
+          <div className="fullpage-rings" />
+          {page === 'launcherSettings' && <LauncherSettings onClose={() => setPage(null)} />}
+          {page === 'controllers' && <ControllerSettings onClose={() => setPage(null)} />}
+          {page === 'themes' && <ThemePicker onClose={() => setPage(null)} />}
+          {page === 'library' && <GamesLibrary onClose={() => setPage(null)} />}
+          <footer className="fullpage-hints">
+            <span className="hint-stack">
+              <Hint action="back" label="Back" />
+              <Hint action="confirm" label="Select" />
+            </span>
+          </footer>
+        </div>
+      )}
 
       {guide && (
         <Guide
