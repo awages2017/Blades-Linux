@@ -9,7 +9,8 @@ export type PageId = 'launcherSettings' | 'controllers';
 
 export interface BladeDef {
   id: string;
-  title: string;
+  title: string;      // spine label
+  heading: string;    // header inside the blade
   color: string;      // main colour
   colorDark: string;  // gradient end / text-on-white colour
   render: (ctx: BladeContext) => ReactNode;

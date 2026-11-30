@@ -5,6 +5,7 @@ import type { BladeContext, PageId } from '../blades/types';
 import { useInputLayer } from '../input/layers';
 import { focusEl, focusFirst, navigate } from '../nav/spatial';
 import { Hint } from '../ui/Glyph';
+import { Icon } from '../ui/Icon';
 import { notify } from '../ui/toast';
 import { useClock, usePadConnected } from '../ui/useClock';
 import { Guide } from './Guide';
@@ -15,14 +16,14 @@ import { applyLightbar, resetLightbarCache } from '../input/haptics';
 import { useSettings } from '../settings';
 import { Battery } from '../ui/Battery';
 
-// Blade stack geometry (stage is 1920×1080).
-const PANEL_W = 1480;
-const SPINE = 62;
-const STACK_W = PANEL_W + SPINE * (BLADES.length - 1);
-const STACK_LEFT = (1920 - STACK_W) / 2;
+// Blade stack geometry (stage is 1920×1080). Spines on the right overlap the open blade
+// slightly so they curl over its edge like stacked pages.
+const SPINE = 74;
+const OVERLAP = 26;
+const PANEL_W = 1920 - SPINE * (BLADES.length - 1) + OVERLAP;
 
 export function bladeX(i: number, active: number) {
-  return i <= active ? i * SPINE : active * SPINE + PANEL_W + (i - active - 1) * SPINE;
+  return i <= active ? i * SPINE : active * SPINE + PANEL_W - OVERLAP + (i - active - 1) * SPINE;
 }
 
 export function Dashboard() {
@@ -124,27 +125,7 @@ export function Dashboard() {
 
   return (
     <div className="dashboard">
-      <div className="topbar">
-        <div className="topbar-profile">
-          <div className="avatar">P1</div>
-          <span>Player 1</span>
-        </div>
-        <div className="topbar-right">
-          {pads.length > 0 ? (
-            pads.map((p) => (
-              <span key={p.id} className="topbar-pad" title={p.model}>
-                <span className="pad-indicator on">🎮</span>
-                <Battery power={p.power} />
-              </span>
-            ))
-          ) : (
-            <span className={`pad-indicator ${browserPad ? 'on' : ''}`} title="Controller">🎮</span>
-          )}
-          <span className="clock">{clock}</span>
-        </div>
-      </div>
-
-      <div className="blade-stack" style={{ left: STACK_LEFT, width: STACK_W }}>
+      <div className="blade-stack">
         {BLADES.map((b, i) => {
           const isActive = i === active;
           return (
@@ -153,7 +134,7 @@ export function Dashboard() {
               className={`blade ${isActive ? 'active' : i < active ? 'left' : 'right'}`}
               style={{
                 transform: `translateX(${bladeX(i, active)}px)`,
-                zIndex: isActive ? 100 : 10 + i,
+                zIndex: isActive ? 100 : i < active ? 10 + i : 200 + i,
                 width: PANEL_W,
                 ['--c' as string]: b.color,
                 ['--cd' as string]: b.colorDark,
@@ -161,31 +142,55 @@ export function Dashboard() {
               onClick={() => !isActive && setActive(i)}
             >
               <div className="blade-spine"><span>{b.title}</span></div>
-              <div
-                className="blade-inner"
-                ref={(el) => void (scopes.current[i] = el)}
-                inert={!isActive || !!page || guide}
-                onFocus={(e) => {
-                  const id = (e.target as HTMLElement).dataset.navId;
-                  if (id) memory.current[b.id] = id;
-                }}
-              >
-                <h1 className="blade-title">{b.title}</h1>
-                {b.render(ctx)}
+              <div className="blade-face">
+                <div className="blade-rings" />
+                <div
+                  className="blade-inner"
+                  ref={(el) => void (scopes.current[i] = el)}
+                  inert={!isActive || !!page || guide}
+                  onFocus={(e) => {
+                    const id = (e.target as HTMLElement).dataset.navId;
+                    if (id) memory.current[b.id] = id;
+                  }}
+                >
+                  <header className="blade-head">
+                    <h1>{b.heading}</h1>
+                    <div className="blade-status">
+                      {pads.length > 0 ? (
+                        pads.map((p) => (
+                          <span key={p.id} className="status-pad" title={p.model}>
+                            <Icon name="pad" size={26} />
+                            <Battery power={p.power} />
+                          </span>
+                        ))
+                      ) : (
+                        <span className={`status-pad ${browserPad ? '' : 'off'}`}><Icon name="pad" size={26} /></span>
+                      )}
+                      <span className="status-user"><span className="avatar small">P1</span>Player 1</span>
+                      <span>{clock}</span>
+                    </div>
+                  </header>
+                  {b.render(ctx)}
+                </div>
+                {isActive && !page && (
+                  <footer className="blade-hints">
+                    <div className="hints-left">
+                      <Hint action="guide" label="Guide" />
+                    </div>
+                    <div className="hints-right">
+                      <span className="hint-stack">
+                        <Hint action="back" label="Back" />
+                        <Hint action="confirm" label="Select" />
+                      </span>
+                    </div>
+                  </footer>
+                )}
+                {isActive && page === 'launcherSettings' && <LauncherSettings onClose={() => setPage(null)} />}
+                {isActive && page === 'controllers' && <ControllerSettings onClose={() => setPage(null)} />}
               </div>
-              {isActive && page === 'launcherSettings' && <LauncherSettings onClose={() => setPage(null)} />}
-              {isActive && page === 'controllers' && <ControllerSettings onClose={() => setPage(null)} />}
             </section>
           );
         })}
-      </div>
-
-      <div className="hintbar">
-        <Hint action="confirm" label="Select" />
-        {page && <Hint action="back" label="Back" />}
-        <Hint action="prevBlade" label="" />
-        <Hint action="nextBlade" label="Switch blade" />
-        <Hint action="guide" label="Guide" />
       </div>
 
       {guide && (
