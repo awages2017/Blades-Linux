@@ -4,7 +4,7 @@ import { BLADES, DEFAULT_BLADE } from '../blades/blades';
 import type { BladeContext, PageId } from '../blades/types';
 import { useInputLayer } from '../input/layers';
 import { focusEl, focusFirst, navigate } from '../nav/spatial';
-import { Hint } from '../ui/Glyph';
+import { Glyph, Hint } from '../ui/Glyph';
 import { Icon } from '../ui/Icon';
 import { notify } from '../ui/toast';
 import { useClock, usePadConnected } from '../ui/useClock';
@@ -15,15 +15,33 @@ import { guideOrigin, useControllers } from '../input/controllers';
 import { applyLightbar, resetLightbarCache } from '../input/haptics';
 import { useSettings } from '../settings';
 import { Battery } from '../ui/Battery';
+import { BladePage, PageDefs, PAGE_W } from '../blades/BladePage';
+import { EDGE_X, TAB_DEPTH, type PageShape } from '../blades/pageShape';
 
-// Blade stack geometry (stage is 1920×1080). Spines on the right overlap the open blade
-// slightly so they curl over its edge like stacked pages.
-const SPINE = 74;
-const OVERLAP = 26;
-const PANEL_W = 1920 - SPINE * (BLADES.length - 1) + OVERLAP;
+// Blade stack geometry (stage is 1920×1080). Closed blades before the open one stack on the
+// left, the rest stack on the right; the last page's silver body fills the right edge.
+const N = BLADES.length;
+const LEFT0 = 40;        // silver bezel on the far left
+const SPINE = 70;        // visible strip of each stacked page
+const RIGHT_BODY = 150;  // silver body of the last page on the far right
+// The open blade's content starts just past its tab and ends just before the next page's tab.
+const CONTENT_LEFT = EDGE_X + 40;
+const CONTENT_W = 1920 - RIGHT_BODY - (N - 2) * SPINE - TAB_DEPTH - 10 - (LEFT0 + TAB_DEPTH + 40);
 
 export function bladeX(i: number, active: number) {
-  return i <= active ? i * SPINE : active * SPINE + PANEL_W - OVERLAP + (i - active - 1) * SPINE;
+  return i <= active
+    ? LEFT0 + i * SPINE - (EDGE_X - TAB_DEPTH)
+    : 1920 - RIGHT_BODY - (N - 1 - i) * SPINE - EDGE_X;
+}
+
+/** Tab positions, staggered page by page as in the original dashboard. */
+export function bladeShape(i: number, active: number): PageShape {
+  if (i <= active) {
+    const k = active - i; // 0 for the open blade
+    return { side: 'left', tabTop: 184 + Math.min(k, 1) * 30 + Math.max(k - 1, 0) * 12, tabBottom: 690 + k * 30 };
+  }
+  const k = i - active - 1;
+  return { side: 'right', tabTop: 222 + k * 12, tabBottom: 700 + k * 40 };
 }
 
 export function Dashboard() {
@@ -125,6 +143,7 @@ export function Dashboard() {
 
   return (
     <div className="dashboard">
+      <PageDefs />
       <div className="blade-stack">
         {BLADES.map((b, i) => {
           const isActive = i === active;
@@ -135,17 +154,19 @@ export function Dashboard() {
               style={{
                 transform: `translateX(${bladeX(i, active)}px)`,
                 zIndex: isActive ? 100 : i < active ? 10 + i : 200 + i,
-                width: PANEL_W,
+                width: PAGE_W,
                 ['--c' as string]: b.color,
                 ['--cd' as string]: b.colorDark,
               }}
               onClick={() => !isActive && setActive(i)}
             >
-              <div className="blade-spine"><span>{b.title}</span></div>
-              <div className="blade-face">
+              <BladePage id={b.id} label={b.title} shape={bladeShape(i, active)} active={isActive} strip={isActive ? 40 : SPINE} />
+              <div className="blade-face" style={{ left: CONTENT_LEFT, width: CONTENT_W }}>
                 <div className="blade-rings" />
+                <div className="face-top" />
+                <div className="face-foot" />
                 <div
-                  className="blade-inner"
+                  className={`blade-inner ${isActive && page ? 'covered' : ''}`}
                   ref={(el) => void (scopes.current[i] = el)}
                   inert={!isActive || !!page || guide}
                   onFocus={(e) => {
@@ -179,7 +200,7 @@ export function Dashboard() {
                     </div>
                     <div className="hints-right">
                       <span className="hint-stack">
-                        <Hint action="back" label="Back" />
+                        <Glyph action="back" size={26} />
                         <Hint action="confirm" label="Select" />
                       </span>
                     </div>

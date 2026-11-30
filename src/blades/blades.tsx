@@ -110,11 +110,12 @@ function StoreBlade({ comingSoon }: BladeContext) {
   );
 }
 
-function ProfileBlade({ comingSoon }: BladeContext) {
+/** The Steam blade: your profile, Steam community and account (the old "online service" blade). */
+function SteamBlade({ comingSoon }: BladeContext) {
   return (
     <div className="blade-body">
       <div className="list">
-        <Box title="Gamer Card" className="card-box">
+        <Box title="Signed In" className="card-box">
           <div className="gamer-card">
             <div className="avatar big">P1</div>
             <div>
@@ -124,9 +125,9 @@ function ProfileBlade({ comingSoon }: BladeContext) {
             </div>
           </div>
         </Box>
-        <Row id="switch" icon="swap" label="Switch Profile" sub="Sign in as someone else" isDefault onClick={() => comingSoon('Profiles', 3)} />
-        <Row id="link" icon="steam" label="Link Steam Account" sub="Use your Steam name and picture" onClick={() => comingSoon('Steam account link', 3)} />
-        <Row id="passcode" icon="lock" label="Passcode" sub="Button-combo lock" onClick={() => comingSoon('Passcode', 3)} />
+        <Row id="friends" icon="user" label="Friends" sub="Who's online on Steam" isDefault onClick={() => comingSoon('Steam friends', 5)} />
+        <Row id="link" icon="steam" label="Steam Account" sub="Use your Steam name and picture" onClick={() => comingSoon('Steam account link', 3)} />
+        <Row id="switch" icon="swap" label="Switch Profile" sub="Sign in as someone else" onClick={() => comingSoon('Profiles', 3)} />
         <Row id="signout" icon="logout" label="Sign Out" onClick={() => comingSoon('Sign out', 3)} />
       </div>
       <div className="side">
@@ -137,7 +138,8 @@ function ProfileBlade({ comingSoon }: BladeContext) {
             ))}
           </div>
         </Box>
-        <p className="side-text">Link your Steam account to show your Steam name, picture and playtime here.</p>
+        <Row id="openSteam" icon="steam" label="Open Steam" sub="Big Picture mode" onClick={() => comingSoon('Open Steam', 4)} />
+        <Row id="community" icon="globe" label="Steam Community" sub="Activity, groups and workshop" onClick={() => comingSoon('Steam community', 7)} />
       </div>
     </div>
   );
@@ -195,8 +197,8 @@ function SystemBlade({ openPage, comingSoon }: BladeContext) {
 }
 
 export const BLADES: BladeDef[] = [
-  { id: 'store', title: 'store', heading: 'Store', color: '#1aa3c4', colorDark: '#075468', render: (c) => <StoreBlade {...c} /> },
-  { id: 'profile', title: 'profile', heading: 'Profile', color: '#f39a1c', colorDark: '#8a4a04', render: (c) => <ProfileBlade {...c} /> },
+  { id: 'store', title: 'store', heading: 'Steam Store', color: '#1aa3c4', colorDark: '#075468', render: (c) => <StoreBlade {...c} /> },
+  { id: 'steam', title: 'steam', heading: 'Steam', color: '#f39a1c', colorDark: '#8a4a04', render: (c) => <SteamBlade {...c} /> },
   { id: 'games', title: 'games', heading: 'Select a Game', color: '#5cbf1c', colorDark: '#1f5c05', render: (c) => <GamesBlade {...c} /> },
   { id: 'media', title: 'media', heading: 'Media', color: '#d8384a', colorDark: '#6a0d1a', render: (c) => <MediaBlade {...c} /> },
   { id: 'system', title: 'system', heading: 'System', color: '#3f8ae0', colorDark: '#0e3a75', render: (c) => <SystemBlade {...c} /> },
