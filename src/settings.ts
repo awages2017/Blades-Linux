@@ -19,6 +19,8 @@ export interface Settings {
   showBoot: boolean;
   /** Use a sound pack from disk when one is found (else built-in sounds). */
   useSoundPack: boolean;
+  /** Folder path of the chosen dashboard theme, or null for the plain blades. */
+  theme: string | null;
 }
 
 const DEFAULTS: Settings = {
@@ -32,6 +34,7 @@ const DEFAULTS: Settings = {
   psButtonInGame: 'guide',
   showBoot: true,
   useSoundPack: true,
+  theme: null,
 };
 
 const KEY = 'blades.settings';

@@ -174,6 +174,7 @@ function SystemBlade({ openPage, comingSoon }: BladeContext) {
     <div className="blade-body">
       <div className="list" data-scroll>
         <Row id="launcher" icon="gear" label="Launcher Settings" sub="Sounds, prompts, boot animation" isDefault onClick={() => openPage('launcherSettings')} />
+        <Row id="themes" icon="sparkle" label="Themes" sub="Dashboard wallpapers" onClick={() => openPage('themes')} />
         <Row id="controllers" icon="pad" label="Controllers" sub="DualSense, lightbar, rumble" onClick={() => openPage('controllers')} />
         <Row id="network" icon="wifi" label="Network" sub="Wi-Fi and wired" onClick={() => comingSoon('Network settings', 8)} />
         <Row id="bluetooth" icon="bluetooth" label="Bluetooth" sub="Pair controllers and headsets" onClick={() => comingSoon('Bluetooth settings', 8)} />

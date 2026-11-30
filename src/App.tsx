@@ -6,6 +6,7 @@ import { hapticFor } from './input/haptics';
 import { Boot } from './screens/Boot';
 import { Dashboard } from './screens/Dashboard';
 import { getSettings } from './settings';
+import { loadThemes } from './themes';
 import { ToastHost } from './ui/toast';
 
 /** Scales the fixed 1920×1080 stage to fit any window, letterboxing as needed. */
@@ -28,6 +29,7 @@ export function App() {
   useEffect(() => {
     input.start();
     void sounds.loadPack();
+    void loadThemes();
     sounds.onPlay = hapticFor;
     const stopBridge = startControllerBridge();
     return () => {

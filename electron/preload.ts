@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { SoundPack } from './soundPack';
 import type { ControllerAction, ControllerInfo, ServiceCommand } from '../shared/controller';
+import type { ThemeInfo } from '../shared/themes';
 
 function listen<T>(channel: string, fn: (payload: T) => void) {
   const handler = (_e: unknown, payload: T) => fn(payload);
@@ -22,6 +23,7 @@ const api = {
     onList: (fn: (l: ControllerInfo[]) => void) => listen('controllers:list', fn),
   },
   loadSoundPack: () => ipcRenderer.invoke('sounds:loadPack') as Promise<SoundPack | null>,
+  listThemes: () => ipcRenderer.invoke('themes:list') as Promise<{ roots: string[]; themes: ThemeInfo[] }>,
   info: () => ipcRenderer.invoke('app:info') as Promise<{ version: string; platform: string; electron: string }>,
 };
 

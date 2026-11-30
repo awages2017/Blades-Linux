@@ -17,6 +17,9 @@ import { useSettings } from '../settings';
 import { Battery } from '../ui/Battery';
 import { BladePage, PageDefs, PAGE_W } from '../blades/BladePage';
 import { EDGE_X, TAB_DEPTH, type PageShape } from '../blades/pageShape';
+import { ThemePicker } from './ThemePicker';
+import { useAccent, useCurrentTheme } from '../themes';
+import { BLADE_WALLPAPER } from '../../shared/themes';
 
 // Blade stack geometry (stage is 1920×1080). Closed blades before the open one stack on the
 // left, the rest stack on the right; the last page's silver body fills the right edge.
@@ -55,7 +58,21 @@ export function Dashboard() {
   const browserPad = usePadConnected();
   const pads = useControllers();
   const settings = useSettings();
+  const theme = useCurrentTheme();
+  // Accent colour of each wallpaper (main, games, media, system), used for that blade's colour.
+  const accents = [
+    useAccent(theme?.wallpapers[0] ?? null),
+    useAccent(theme?.wallpapers[1] ?? null),
+    useAccent(theme?.wallpapers[2] ?? null),
+    useAccent(theme?.wallpapers[3] ?? null),
+  ];
+  const look = (b: (typeof BLADES)[number]) => {
+    const w = BLADE_WALLPAPER[b.id] ?? 0;
+    const accent = theme ? accents[w] : null;
+    return { wallpaper: theme?.wallpapers[w] ?? null, color: accent?.c ?? b.color, colorDark: accent?.cd ?? b.colorDark };
+  };
   const blade = BLADES[active];
+  const activeLook = look(blade);
 
   // Restore focus when the active blade changes or an overlay closes.
   useEffect(() => {
@@ -70,21 +87,21 @@ export function Dashboard() {
 
   // Lightbar follows the blade (or the chosen colour); re-applied when Blades regains focus.
   useEffect(() => {
-    applyLightbar(blade.color);
-  }, [blade.color, settings.lightbar, pads.length]);
+    applyLightbar(activeLook.color);
+  }, [activeLook.color, settings.lightbar, pads.length]);
   useEffect(() => {
     const onFocus = () => {
       resetLightbarCache();
-      applyLightbar(blade.color);
+      applyLightbar(activeLook.color);
     };
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
-  }, [blade.color]);
+  }, [activeLook.color]);
 
   useEffect(() => {
-    document.documentElement.style.setProperty('--blade', blade.color);
-    document.documentElement.style.setProperty('--blade-dark', blade.colorDark);
-  }, [blade]);
+    document.documentElement.style.setProperty('--blade', activeLook.color);
+    document.documentElement.style.setProperty('--blade-dark', activeLook.colorDark);
+  }, [activeLook.color, activeLook.colorDark]);
 
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -147,6 +164,7 @@ export function Dashboard() {
       <div className="blade-stack">
         {BLADES.map((b, i) => {
           const isActive = i === active;
+          const { wallpaper, color, colorDark } = look(b);
           return (
             <section
               key={b.id}
@@ -155,14 +173,18 @@ export function Dashboard() {
                 transform: `translateX(${bladeX(i, active)}px)`,
                 zIndex: isActive ? 100 : i < active ? 10 + i : 200 + i,
                 width: PAGE_W,
-                ['--c' as string]: b.color,
-                ['--cd' as string]: b.colorDark,
+                ['--c' as string]: color,
+                ['--cd' as string]: colorDark,
               }}
               onClick={() => !isActive && setActive(i)}
             >
               <BladePage id={b.id} label={b.title} shape={bladeShape(i, active)} active={isActive} strip={isActive ? 40 : SPINE} />
               <div className="blade-face" style={{ left: CONTENT_LEFT, width: CONTENT_W }}>
-                <div className="blade-rings" />
+                {wallpaper ? (
+                  <div className="face-wallpaper" style={{ backgroundImage: isActive ? `url("${wallpaper}")` : undefined }} />
+                ) : (
+                  <div className="blade-rings" />
+                )}
                 <div className="face-top" />
                 <div className="face-foot" />
                 <div
@@ -208,6 +230,7 @@ export function Dashboard() {
                 )}
                 {isActive && page === 'launcherSettings' && <LauncherSettings onClose={() => setPage(null)} />}
                 {isActive && page === 'controllers' && <ControllerSettings onClose={() => setPage(null)} />}
+                {isActive && page === 'themes' && <ThemePicker onClose={() => setPage(null)} />}
               </div>
             </section>
           );

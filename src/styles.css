@@ -320,3 +320,35 @@ button:focus { outline: none; }
 .battery em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 14px; color: #ffd23f; text-shadow: 0 0 4px #000; }
 .topbar-pad { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 500; }
 
+/* ---------- Themes ---------- */
+/* The theme's wallpaper fills the open blade, under the glass UI. */
+.face-wallpaper {
+  position: absolute; top: 0; bottom: 0; left: -40px; right: -60px; pointer-events: none;
+  background-size: cover; background-position: center;
+}
+.face-wallpaper::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.25), rgba(0,0,0,.05) 45%, rgba(0,0,0,.15)); }
+
+.theme-grid {
+  flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 214px;
+  gap: 20px; padding: 8px; margin: -8px; align-content: start;
+}
+.theme-tile {
+  position: relative; display: flex; flex-direction: column; border-radius: 6px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(0,0,0,.1)); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45);
+  transition: transform 140ms var(--ease), box-shadow 140ms, background 140ms, color 140ms;
+}
+.theme-thumb { display: block; width: 100%; height: 140px; object-fit: cover; background: rgba(0,0,0,.25); }
+.theme-thumb.plain { background: linear-gradient(90deg, #aeb3b8, #fff 30%, #5cbf1c 30%, #8fe05a 60%, #3aa10a); }
+.theme-name { padding: 8px 12px 0; font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theme-game { padding: 0 12px; font-size: 16px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theme-tile.current::after {
+  content: '✓'; position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800; background: #fff; color: #2b2f33; text-shadow: none;
+}
+.theme-tile:focus {
+  color: #2b2f33; text-shadow: none; transform: scale(1.04); z-index: 2;
+  background: linear-gradient(180deg, #fff, #e6e8ea); box-shadow: 0 0 0 3px #fff, 0 0 30px rgba(255,255,255,.75), 0 10px 24px rgba(0,0,0,.35);
+}
+.page-hints { position: absolute; right: 20px; bottom: 40px; display: flex; gap: 30px; }
+.theme-page .page-help { margin-bottom: 30px; }
+

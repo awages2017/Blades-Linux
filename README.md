@@ -56,6 +56,22 @@ installs the udev rules for this. If the Controllers page says "lightbar unavail
 **KDE Plasma:** raising Blades over a fullscreen game uses a one-shot KWin script over D-Bus,
 because Wayland doesn't let apps grab focus on their own.
 
+## Themes
+
+Blades reads dashboard themes in the layout used by the
+[Xbox 360 Themes Archive](https://archive.org/details/Xbox_360_Themes_Archivev.1): one folder per theme
+containing `Wallpaper1.png` (main — Store and Steam blades), `Wallpaper2.png` (Games),
+`Wallpaper3.png` (Media), `Wallpaper4.png` (System) and `Thumbnail.png`. Other files in the folder are ignored.
+
+Blades looks for theme folders (searching sub-folders too) in:
+
+- `~/.config/blades-linux/themes/`
+- `~/.local/share/blades-linux/themes/`
+- `~/Downloads/Xbox 360 Themes/` (the archive's folder, if you downloaded all of it)
+
+Pick one in **System → Themes** (✕ applies, △ rescans after adding more). The blade colours and the
+DualSense lightbar take on each wallpaper's colour. Theme images are not included with Blades.
+
 ## Sounds
 
 Built-in sounds are synthesized in [`src/audio/sounds.ts`](src/audio/sounds.ts) (original, no samples).
