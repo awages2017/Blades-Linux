@@ -116,8 +116,10 @@ The launcher dims/throttles itself while a game runs and comes back to the foreg
 - **Rumble:** subtle ticks on navigation (adjustable/off), stronger pulse on launch/notifications.
 - **Battery level** in the guide and a low-battery warning.
 - Confirm button swap (✕ ↔ ○) option, deadzone and repeat-rate settings.
-- **PS button while in-game** brings up the launcher guide (best effort on KDE Wayland —
-  see Risks). Steam Input may also claim the PS button; a setting explains how to avoid conflicts.
+- **PS button during games — your choice** (Settings → Launcher → "PS button during games"):
+  - **Open Blades guide** — Blades comes to the front with its guide (quit game, volume, battery…).
+  - **Steam overlay** — Blades ignores the PS button while a game runs, so Steam's overlay opens instead.
+  In the launcher itself the PS button always opens the Blades guide.
 - Works over USB and Bluetooth. Uses the kernel `hid-playstation` driver / hidraw access
   (CachyOS's `steam` package already ships the needed udev rules).
 

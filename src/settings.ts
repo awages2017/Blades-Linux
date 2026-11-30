@@ -1,0 +1,57 @@
+import { useSyncExternalStore } from 'react';
+import { input } from './input/InputManager';
+import { sounds } from './audio/sounds';
+
+export type GlyphPref = 'auto' | 'ps' | 'xbox' | 'keyboard';
+/** What the PS button does while a game is running. */
+export type PsButtonMode = 'guide' | 'steam';
+
+export interface Settings {
+  soundVolume: number;   // 0..1
+  sounds: boolean;
+  glyphs: GlyphPref;
+  swapConfirm: boolean;  // ○ confirms, ✕ goes back
+  navRumble: boolean;
+  lightbarFollowsBlade: boolean;
+  psButtonInGame: PsButtonMode;
+  showBoot: boolean;
+}
+
+const DEFAULTS: Settings = {
+  soundVolume: 0.7,
+  sounds: true,
+  glyphs: 'ps',
+  swapConfirm: false,
+  navRumble: true,
+  lightbarFollowsBlade: true,
+  psButtonInGame: 'guide',
+  showBoot: true,
+};
+
+const KEY = 'blades.settings';
+let state: Settings = { ...DEFAULTS, ...safeParse(localStorage.getItem(KEY)) };
+const subs = new Set<() => void>();
+
+function safeParse(s: string | null): Partial<Settings> {
+  try { return s ? JSON.parse(s) : {}; } catch { return {}; }
+}
+
+function apply(s: Settings) {
+  sounds.setVolume(s.soundVolume);
+  sounds.enabled = s.sounds;
+  input.swapConfirm = s.swapConfirm;
+}
+apply(state);
+
+export function getSettings() { return state; }
+
+export function updateSettings(patch: Partial<Settings>) {
+  state = { ...state, ...patch };
+  localStorage.setItem(KEY, JSON.stringify(state));
+  apply(state);
+  subs.forEach((fn) => fn());
+}
+
+export function useSettings(): Settings {
+  return useSyncExternalStore((fn) => (subs.add(fn), () => subs.delete(fn)), () => state);
+}

@@ -1,0 +1,43 @@
+import { useCallback, useEffect, useState } from 'react';
+import { input } from './input/InputManager';
+import { Boot } from './screens/Boot';
+import { Dashboard } from './screens/Dashboard';
+import { getSettings } from './settings';
+import { ToastHost } from './ui/toast';
+
+/** Scales the fixed 1920×1080 stage to fit any window, letterboxing as needed. */
+function useStageScale() {
+  const calc = () => Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  const [scale, setScale] = useState(calc);
+  useEffect(() => {
+    const on = () => setScale(calc());
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return scale;
+}
+
+export function App() {
+  const scale = useStageScale();
+  const [booting, setBooting] = useState(() => getSettings().showBoot && !location.hash.includes('noboot'));
+  const endBoot = useCallback(() => setBooting(false), []);
+
+  useEffect(() => {
+    input.start();
+    return () => input.stop();
+  }, []);
+
+  return (
+    <div className="viewport">
+      <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+        <div className="bg">
+          <div className="orb o1" />
+          <div className="orb o2" />
+          <div className="bg-lines" />
+        </div>
+        {booting ? <Boot onDone={endBoot} /> : <Dashboard />}
+        <ToastHost />
+      </div>
+    </div>
+  );
+}
