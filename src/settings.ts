@@ -15,6 +15,8 @@ export interface Settings {
   lightbarFollowsBlade: boolean;
   psButtonInGame: PsButtonMode;
   showBoot: boolean;
+  /** Use a sound pack from disk when one is found (else built-in sounds). */
+  useSoundPack: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -26,6 +28,7 @@ const DEFAULTS: Settings = {
   lightbarFollowsBlade: true,
   psButtonInGame: 'guide',
   showBoot: true,
+  useSoundPack: true,
 };
 
 const KEY = 'blades.settings';
@@ -39,6 +42,7 @@ function safeParse(s: string | null): Partial<Settings> {
 function apply(s: Settings) {
   sounds.setVolume(s.soundVolume);
   sounds.enabled = s.sounds;
+  sounds.usePack = s.useSoundPack;
   input.swapConfirm = s.swapConfirm;
 }
 apply(state);

@@ -259,3 +259,5 @@ button:focus { outline: none; }
 .boot-sub { position: absolute; top: calc(50% + 74px); font-size: 26px; letter-spacing: .6em; opacity: 0; animation: wordIn 1s var(--ease) 1.4s forwards; }
 @keyframes wordIn { from { opacity: 0; letter-spacing: 1.2em; } to { opacity: 1; } }
 @keyframes bootOut { to { opacity: 0; transform: scale(1.08); } }
+
+.page-help-sub { font-size: 18px; opacity: .7; margin-top: 4px; }

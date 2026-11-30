@@ -17,6 +17,11 @@ const onOff = [{ value: true, label: 'On' }, { value: false, label: 'Off' }];
 const ROWS: Row[] = [
   { key: 'sounds', label: 'UI sounds', help: 'Navigation clicks, blade whooshes and chimes.', options: onOff },
   {
+    key: 'useSoundPack', label: 'Sound pack',
+    help: 'Use sound files from ~/.config/blades-linux/sounds (or the Xbox 360 Blades sounds installed in Steam) when found.',
+    options: [{ value: true, label: 'Sound pack if found' }, { value: false, label: 'Built-in sounds' }],
+  },
+  {
     key: 'soundVolume', label: 'Sound volume', help: 'Volume of launcher sounds only.',
     options: Array.from({ length: 11 }, (_, i) => ({ value: i / 10, label: `${i * 10}%` })),
   },
@@ -108,7 +113,12 @@ export function LauncherSettings({ onClose }: { onClose: () => void }) {
           <span className="setting-label">Exit Blades</span>
         </button>
       </div>
-      <div className="page-help">{helpRow?.help ?? ''}</div>
+      <div className="page-help">
+        {helpRow?.help ?? ''}
+        {helpRow?.key === 'useSoundPack' && (
+          <div className="page-help-sub">{sounds.packSource ? `Loaded: ${sounds.packSource}` : 'No sound pack found — using built-in sounds.'}</div>
+        )}
+      </div>
       <div className="page-hints">
         <Hint action="left" label="Change" />
         <Hint action="back" label="Back" />

@@ -3,9 +3,8 @@
  * in the soft-click / airy-whoosh / glassy-chime style of the 360 era.
  * Theme packs can override any sound with an audio file (see setOverride).
  */
-export type SoundName =
-  | 'move' | 'select' | 'back' | 'blade' | 'guideOpen' | 'guideClose'
-  | 'signIn' | 'notify' | 'error' | 'boot' | 'toggle';
+import type { SoundName } from '../../shared/soundPack';
+export type { SoundName };
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -15,6 +14,9 @@ class SoundEngine {
   private lastMove = 0;
   volume = 0.7;
   enabled = true;
+  /** When false, the built-in synthesized sounds are used even if a pack is loaded. */
+  usePack = true;
+  packSource: string | null = null;
 
   private ensure() {
     if (!this.ctx) {
@@ -39,10 +41,27 @@ class SoundEngine {
     if (this.master) this.master.gain.value = v;
   }
 
-  async setOverride(name: SoundName, url: string) {
+  async setOverride(name: SoundName, data: ArrayBuffer) {
     const ctx = this.ensure();
-    const buf = await fetch(url).then((r) => r.arrayBuffer());
-    this.overrides.set(name, await ctx.decodeAudioData(buf));
+    this.overrides.set(name, await ctx.decodeAudioData(data));
+  }
+
+  /** Loads a sound pack from disk via the main process (Electron only). */
+  async loadPack() {
+    const pack = await window.blades?.loadSoundPack();
+    if (!pack) return null;
+    this.overrides.clear();
+    for (const s of pack.sounds) {
+      try {
+        const copy = s.data.slice().buffer as ArrayBuffer;
+        await this.setOverride(s.name, copy);
+      } catch {
+        console.warn('Could not decode sound', s.file);
+      }
+    }
+    this.packSource = pack.source;
+    console.info(`Sound pack: ${this.overrides.size}/${pack.sounds.length} sounds from ${pack.source}`);
+    return pack;
   }
 
   play(name: SoundName) {
@@ -50,7 +69,7 @@ class SoundEngine {
     const ctx = this.ensure();
     const out = this.master!;
     const t = ctx.currentTime + 0.005;
-    const custom = this.overrides.get(name);
+    const custom = this.usePack ? this.overrides.get(name) : undefined;
     if (custom) {
       const src = ctx.createBufferSource();
       src.buffer = custom;
@@ -76,6 +95,7 @@ class SoundEngine {
         this.tone(990, t, 0.08, 0.18, 'triangle');
         this.tone(660, t + 0.05, 0.12, 0.18, 'sine');
         break;
+      case 'key':
       case 'toggle':
         this.tone(1200, t, 0.05, 0.16, 'square', 1200);
         break;
@@ -99,6 +119,13 @@ class SoundEngine {
         this.tone(1318, t, 0.5, 0.16, 'sine');
         this.tone(1976, t + 0.11, 0.7, 0.13, 'sine');
         this.whoosh(t, 0.2, 2500, 6000, 0.12);
+        break;
+      case 'launch':
+        this.whoosh(t, 0.9, 300, 4800, 0.4);
+        this.chord([392, 587, 784], t + 0.15, 1.2, 0.09, 0.05);
+        break;
+      case 'inactive':
+        this.tone(330, t, 0.06, 0.14, 'triangle', 300);
         break;
       case 'error':
         this.tone(220, t, 0.09, 0.2, 'square', 200);

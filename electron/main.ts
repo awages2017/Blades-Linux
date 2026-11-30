@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadSoundPack } from './soundPack';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const devUrl = process.env.VITE_DEV_SERVER_URL;
@@ -39,6 +40,7 @@ function createWindow() {
 
 ipcMain.handle('app:quit', () => app.quit());
 ipcMain.handle('app:toggleFullscreen', () => win?.setFullScreen(!win.isFullScreen()));
+ipcMain.handle('sounds:loadPack', () => loadSoundPack());
 ipcMain.handle('app:info', () => ({
   version: app.getVersion(),
   platform: process.platform,

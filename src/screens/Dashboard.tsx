@@ -47,13 +47,17 @@ export function Dashboard() {
     document.documentElement.style.setProperty('--blade-dark', blade.colorDark);
   }, [blade]);
 
+  const activeRef = useRef(active);
+  activeRef.current = active;
   const switchBlade = useCallback((delta: number) => {
-    setActive((a) => {
-      const n = a + delta;
-      if (n < 0 || n >= BLADES.length) return a;
-      sounds.play('blade');
-      return n;
-    });
+    const n = activeRef.current + delta;
+    if (n < 0 || n >= BLADES.length) {
+      sounds.play('inactive');
+      return;
+    }
+    sounds.play('blade');
+    activeRef.current = n;
+    setActive(n);
   }, []);
 
   const openOverlay = (fn: () => void) => {
@@ -77,6 +81,7 @@ export function Dashboard() {
         if (navigate('confirm', scopes.current[active]) === 'activated') sounds.play('select');
         return true;
       case 'back':
+        sounds.play('inactive');
         return true;
       case 'up': case 'down': case 'left': case 'right': {
         const r = navigate(action, scopes.current[active]);
