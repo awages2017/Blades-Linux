@@ -7,7 +7,8 @@ See [docs/PLAN.md](docs/PLAN.md) for the full roadmap.
 
 ## Status
 
-**Phase 0–1 done:** blades shell, navigation, sounds, PS glyphs, guide overlay, launcher settings.
+**Phases 0–2 done:** blades shell, navigation, sounds + sound packs, PS glyphs, guide overlay,
+launcher settings, and full DualSense support (SDL): lightbar, rumble, battery, PS button over games.
 Games/store content is placeholder until phases 4–7.
 
 ## Run it (CachyOS / Arch)
@@ -35,8 +36,25 @@ Development with hot reload: `npm run dev`. UI only, in a browser: `npm run dev:
 | Guide | PS | G |
 | Change a setting | ◀ ▶ | ← → |
 
-In phase 1 the controller is read through Chromium's gamepad support (DualSense works over USB
-and Bluetooth). Phase 2 switches to SDL for the lightbar, rumble, battery level and in-game PS button.
+## DualSense
+
+Controllers are read with SDL 2 in a small background process (bundled — nothing extra to install).
+
+- **Lightbar** matches the current blade, or a fixed colour/off (System → Controllers).
+- **Rumble** ticks while navigating, adjustable strength; *Test rumble* also buzzes the adaptive triggers.
+- **Battery** shows in the top bar, the guide and System → Controllers, with a low-battery warning.
+- **PS button during a game** — choose in System → Controllers:
+  - *Open Blades guide*: Blades comes to the front with the guide; closing it returns to the game.
+  - *Steam overlay*: Blades ignores the PS button while a game is focused, so Steam's overlay opens.
+- While a game is focused, Blades ignores every other button so it never moves behind your game.
+- Steam Input's virtual controllers are skipped so presses don't register twice.
+
+**Permissions:** the lightbar and rumble need access to `/dev/hidraw*`. CachyOS/Arch's `steam` package
+installs the udev rules for this. If the Controllers page says "lightbar unavailable", install
+`steam-devices` (or the `steam` package) and replug the controller.
+
+**KDE Plasma:** raising Blades over a fullscreen game uses a one-shot KWin script over D-Bus,
+because Wayland doesn't let apps grab focus on their own.
 
 ## Sounds
 

@@ -2,12 +2,17 @@ import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSoundPack } from './soundPack';
+import { startControllers, type ControllerHost } from './controllers';
+import type { ServiceCommand } from '../shared/controller';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const devUrl = process.env.VITE_DEV_SERVER_URL;
 const windowed = process.argv.includes('--windowed');
 
 let win: BrowserWindow | null = null;
+let controllers: ControllerHost | null = null;
+/** Settings the main process needs; pushed from the UI. */
+const uiSettings = { psButtonInGame: 'guide' as 'guide' | 'steam' };
 
 function createWindow() {
   win = new BrowserWindow({
@@ -47,5 +52,19 @@ ipcMain.handle('app:info', () => ({
   electron: process.versions.electron,
 }));
 
-app.whenReady().then(createWindow);
+ipcMain.handle('controllers:list', () => controllers?.list() ?? []);
+ipcMain.handle('controllers:status', () => controllers?.status() ?? { running: false, sdlVersion: null, error: 'not started' });
+ipcMain.on('controllers:command', (_e, cmd: ServiceCommand) => controllers?.command(cmd));
+ipcMain.on('settings:sync', (_e, s: Partial<typeof uiSettings>) => Object.assign(uiSettings, s));
+// After a guide opened over a game is closed, step back so the game returns to the front.
+ipcMain.handle('app:returnToGame', () => win?.minimize());
+
+app.whenReady().then(() => {
+  createWindow();
+  controllers = startControllers(__dirname, {
+    window: () => win,
+    psButtonInGame: () => uiSettings.psButtonInGame,
+  });
+});
+app.on('before-quit', () => controllers?.command({ type: 'led', r: 0, g: 40, b: 255 }));
 app.on('window-all-closed', () => app.quit());

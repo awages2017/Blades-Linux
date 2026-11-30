@@ -7,12 +7,17 @@ import { Cover } from '../ui/Cover';
 import { Hint } from '../ui/Glyph';
 import { useClock, usePadConnected } from '../ui/useClock';
 import { notify } from '../ui/toast';
+import { batteryLabel, useControllers } from '../input/controllers';
 
 /** Compact overlay opened with the PS button from anywhere. */
-export function Guide(props: { onClose: () => void; goBlade: (id: string) => void; openSettings: () => void }) {
+export function Guide(props: { onClose: () => void; goBlade: (id: string) => void; openSettings: () => void; openControllers: () => void }) {
   const scope = useRef<HTMLDivElement>(null);
   const clock = useClock();
-  const pad = usePadConnected();
+  const browserPad = usePadConnected();
+  const pads = useControllers();
+  const padText = pads.length
+    ? pads.map((p) => `${p.model} · ${batteryLabel(p.power).toLowerCase()}`).join(', ')
+    : browserPad ? 'Controller connected' : 'No controller';
 
   useEffect(() => {
     sounds.play('guideOpen');
@@ -46,7 +51,7 @@ export function Guide(props: { onClose: () => void; goBlade: (id: string) => voi
           <div className="avatar">P1</div>
           <div>
             <div className="guide-name">Player 1</div>
-            <div className="guide-sub">{clock} · {pad ? 'Controller connected' : 'No controller'}</div>
+            <div className="guide-sub">{clock} · {padText}</div>
           </div>
         </div>
         <div className="guide-section">Recently played</div>
@@ -61,6 +66,7 @@ export function Guide(props: { onClose: () => void; goBlade: (id: string) => voi
         {item('games', 'Games', () => props.goBlade('games'))}
         {item('store', 'Store', () => props.goBlade('store'))}
         {item('settings', 'Launcher Settings', props.openSettings)}
+        {item('controllers', 'Controllers', props.openControllers)}
         {item('power', 'Power Options', () => notify('Power options', 'Arrives in phase 8', '⏻'))}
         {item('exit', 'Exit Blades', () => window.blades?.quit())}
         <div className="guide-hints">

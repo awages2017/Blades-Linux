@@ -1,6 +1,13 @@
 import { Cover } from '../ui/Cover';
 import { MOCK_APPS, MOCK_DEALS, MOCK_GAMES } from '../mock/data';
 import type { BladeContext, BladeDef } from './types';
+import { batteryLabel, useControllers } from '../input/controllers';
+
+function ControllerSummary() {
+  const pads = useControllers();
+  if (!pads.length) return <>None connected</>;
+  return <>{pads.map((p) => `${p.model} (${batteryLabel(p.power).toLowerCase()})`).join(', ')}</>;
+}
 
 function MenuItem({ id, label, sub, onClick, isDefault }: { id: string; label: string; sub?: string; onClick?: () => void; isDefault?: boolean }) {
   return (
@@ -142,7 +149,7 @@ function SystemBlade({ openPage, comingSoon }: BladeContext) {
     <div className="blade-body">
       <div className="blade-menu scroll" data-scroll>
         <MenuItem id="launcher" label="Launcher Settings" sub="Sounds, glyphs, PS button" isDefault onClick={() => openPage('launcherSettings')} />
-        <MenuItem id="controllers" label="Controllers" onClick={() => comingSoon('Controller settings', 2)} />
+        <MenuItem id="controllers" label="Controllers" sub="DualSense, lightbar, rumble" onClick={() => openPage('controllers')} />
         <MenuItem id="network" label="Network" onClick={() => comingSoon('Network settings', 8)} />
         <MenuItem id="bluetooth" label="Bluetooth" onClick={() => comingSoon('Bluetooth settings', 8)} />
         <MenuItem id="audio" label="Audio" onClick={() => comingSoon('Audio settings', 8)} />
@@ -156,7 +163,7 @@ function SystemBlade({ openPage, comingSoon }: BladeContext) {
           <dl>
             <dt>OS</dt><dd>CachyOS · KDE Plasma</dd>
             <dt>Steam</dt><dd>Detected in phase 4</dd>
-            <dt>Controller</dt><dd>DualSense support in phase 2</dd>
+            <dt>Controller</dt><dd><ControllerSummary /></dd>
             <dt>Launcher</dt><dd>Blades 0.1.0</dd>
           </dl>
         </div>

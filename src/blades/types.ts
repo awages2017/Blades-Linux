@@ -5,7 +5,7 @@ export interface BladeContext {
   comingSoon: (feature: string, phase: number) => void;
 }
 
-export type PageId = 'launcherSettings';
+export type PageId = 'launcherSettings' | 'controllers';
 
 export interface BladeDef {
   id: string;

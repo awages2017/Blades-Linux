@@ -5,6 +5,7 @@ import { sounds } from './audio/sounds';
 export type GlyphPref = 'auto' | 'ps' | 'xbox' | 'keyboard';
 /** What the PS button does while a game is running. */
 export type PsButtonMode = 'guide' | 'steam';
+export type LightbarMode = 'blade' | 'blue' | 'red' | 'green' | 'purple' | 'white' | 'off';
 
 export interface Settings {
   soundVolume: number;   // 0..1
@@ -12,7 +13,8 @@ export interface Settings {
   glyphs: GlyphPref;
   swapConfirm: boolean;  // ○ confirms, ✕ goes back
   navRumble: boolean;
-  lightbarFollowsBlade: boolean;
+  lightbar: LightbarMode;
+  rumbleStrength: number; // 0 (off) .. 1
   psButtonInGame: PsButtonMode;
   showBoot: boolean;
   /** Use a sound pack from disk when one is found (else built-in sounds). */
@@ -25,7 +27,8 @@ const DEFAULTS: Settings = {
   glyphs: 'ps',
   swapConfirm: false,
   navRumble: true,
-  lightbarFollowsBlade: true,
+  lightbar: 'blade',
+  rumbleStrength: 0.6,
   psButtonInGame: 'guide',
   showBoot: true,
   useSoundPack: true,
@@ -44,6 +47,7 @@ function apply(s: Settings) {
   sounds.enabled = s.sounds;
   sounds.usePack = s.useSoundPack;
   input.swapConfirm = s.swapConfirm;
+  window.blades?.syncSettings({ psButtonInGame: s.psButtonInGame });
 }
 apply(state);
 

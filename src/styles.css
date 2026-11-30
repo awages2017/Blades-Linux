@@ -261,3 +261,22 @@ button:focus { outline: none; }
 @keyframes bootOut { to { opacity: 0; transform: scale(1.08); } }
 
 .page-help-sub { font-size: 18px; opacity: .7; margin-top: 4px; }
+
+/* ---------- Controllers ---------- */
+.pad-list { display: flex; gap: 18px; margin-bottom: 20px; flex-wrap: wrap; }
+.pad-card {
+  display: flex; align-items: center; gap: 18px; padding: 16px 24px; border-radius: 14px; min-width: 420px;
+  background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+}
+.pad-card.empty { font-size: 21px; opacity: .85; max-width: 1100px; }
+.pad-num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 22px; background: var(--blade); }
+.pad-name { font-size: 25px; font-weight: 700; }
+.pad-sub { font-size: 18px; opacity: .75; }
+.pad-card .battery { margin-left: auto; }
+.battery { display: inline-flex; align-items: center; gap: 3px; padding: 4px; border: 2px solid rgba(255,255,255,.8); border-radius: 5px; position: relative; }
+.battery::after { content: ''; position: absolute; right: -6px; top: 50%; width: 4px; height: 8px; margin-top: -4px; background: rgba(255,255,255,.8); border-radius: 0 2px 2px 0; }
+.battery span { width: 7px; height: 14px; border-radius: 1px; background: rgba(255,255,255,.15); }
+.battery span.on { background: #fff; }
+.battery.low span.on { background: #ff5a4f; }
+.battery em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 14px; color: #ffd23f; text-shadow: 0 0 4px #000; }
+.topbar-pad { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 500; }

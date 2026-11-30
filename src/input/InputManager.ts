@@ -51,6 +51,8 @@ class InputManager {
   device: DeviceKind = 'keyboard';
   swapConfirm = false;
   padConnected = false;
+  /** True while the SDL service handles controllers; the Gamepad API is then ignored. */
+  externalPads = false;
 
   start() {
     if (this.started) return;
@@ -114,6 +116,7 @@ class InputManager {
   };
 
   private pollGamepads() {
+    if (this.externalPads) return;
     const pads = navigator.getGamepads?.() ?? [];
     const now = performance.now();
     for (const pad of pads) {

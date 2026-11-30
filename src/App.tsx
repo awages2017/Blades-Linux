@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { input } from './input/InputManager';
 import { sounds } from './audio/sounds';
+import { startControllerBridge } from './input/controllers';
+import { hapticFor } from './input/haptics';
 import { Boot } from './screens/Boot';
 import { Dashboard } from './screens/Dashboard';
 import { getSettings } from './settings';
@@ -26,7 +28,12 @@ export function App() {
   useEffect(() => {
     input.start();
     void sounds.loadPack();
-    return () => input.stop();
+    sounds.onPlay = hapticFor;
+    const stopBridge = startControllerBridge();
+    return () => {
+      stopBridge();
+      input.stop();
+    };
   }, []);
 
   return (

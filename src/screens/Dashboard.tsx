@@ -9,6 +9,11 @@ import { notify } from '../ui/toast';
 import { useClock, usePadConnected } from '../ui/useClock';
 import { Guide } from './Guide';
 import { LauncherSettings } from './LauncherSettings';
+import { ControllerSettings } from './ControllerSettings';
+import { guideOrigin, useControllers } from '../input/controllers';
+import { applyLightbar, resetLightbarCache } from '../input/haptics';
+import { useSettings } from '../settings';
+import { Battery } from '../ui/Battery';
 
 // Blade stack geometry (stage is 1920×1080).
 const PANEL_W = 1480;
@@ -28,7 +33,9 @@ export function Dashboard() {
   const memory = useRef<Record<string, string>>({});
   const beforeOverlay = useRef<HTMLElement | null>(null);
   const clock = useClock();
-  const pad = usePadConnected();
+  const browserPad = usePadConnected();
+  const pads = useControllers();
+  const settings = useSettings();
   const blade = BLADES[active];
 
   // Restore focus when the active blade changes or an overlay closes.
@@ -41,6 +48,19 @@ export function Dashboard() {
     }
     focusFirst(scopes.current[active], memory.current[blade.id]);
   }, [active, page, guide, blade.id]);
+
+  // Lightbar follows the blade (or the chosen colour); re-applied when Blades regains focus.
+  useEffect(() => {
+    applyLightbar(blade.color);
+  }, [blade.color, settings.lightbar, pads.length]);
+  useEffect(() => {
+    const onFocus = () => {
+      resetLightbarCache();
+      applyLightbar(blade.color);
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [blade.color]);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--blade', blade.color);
@@ -110,7 +130,16 @@ export function Dashboard() {
           <span>Player 1</span>
         </div>
         <div className="topbar-right">
-          <span className={`pad-indicator ${pad ? 'on' : ''}`} title="Controller">🎮</span>
+          {pads.length > 0 ? (
+            pads.map((p) => (
+              <span key={p.id} className="topbar-pad" title={p.model}>
+                <span className="pad-indicator on">🎮</span>
+                <Battery power={p.power} />
+              </span>
+            ))
+          ) : (
+            <span className={`pad-indicator ${browserPad ? 'on' : ''}`} title="Controller">🎮</span>
+          )}
           <span className="clock">{clock}</span>
         </div>
       </div>
@@ -145,6 +174,7 @@ export function Dashboard() {
                 {b.render(ctx)}
               </div>
               {isActive && page === 'launcherSettings' && <LauncherSettings onClose={() => setPage(null)} />}
+              {isActive && page === 'controllers' && <ControllerSettings onClose={() => setPage(null)} />}
             </section>
           );
         })}
@@ -160,8 +190,16 @@ export function Dashboard() {
 
       {guide && (
         <Guide
-          onClose={() => setGuide(false)}
+          onClose={() => {
+            setGuide(false);
+            // Opened with the PS button over a game: hand the screen back to the game.
+            if (guideOrigin.fromBackground) {
+              guideOrigin.fromBackground = false;
+              void window.blades?.returnToGame();
+            }
+          }}
           goBlade={(id) => {
+            guideOrigin.fromBackground = false;
             beforeOverlay.current = null;
             setPage(null);
             setGuide(false);
@@ -172,10 +210,18 @@ export function Dashboard() {
             }
           }}
           openSettings={() => {
+            guideOrigin.fromBackground = false;
             beforeOverlay.current = null;
             setGuide(false);
             setActive(BLADES.findIndex((b) => b.id === 'system'));
             setPage('launcherSettings');
+          }}
+          openControllers={() => {
+            guideOrigin.fromBackground = false;
+            beforeOverlay.current = null;
+            setGuide(false);
+            setActive(BLADES.findIndex((b) => b.id === 'system'));
+            setPage('controllers');
           }}
         />
       )}

@@ -64,7 +64,11 @@ class SoundEngine {
     return pack;
   }
 
+  /** Called for every UI sound event, even when sounds are muted (used for haptics). */
+  onPlay: ((name: SoundName) => void) | null = null;
+
   play(name: SoundName) {
+    this.onPlay?.(name);
     if (!this.enabled || this.volume <= 0) return;
     const ctx = this.ensure();
     const out = this.master!;
